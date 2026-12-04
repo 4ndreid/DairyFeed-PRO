@@ -1256,9 +1256,9 @@ function buildGrabTrackerCard(batch, opts = {}) {
   const tStart = batch.startMix || batch.time || '--:--';
   const tStop = batch.stopMix || '';
   const distTime = (batch.distPens && batch.distPens.length && batch.distPens[0].waktu) ? batch.distPens[0].waktu : '';
-  let timeHeadline = `${tStart} WITA • Mixing`;
-  if (stage === 'DISTRIBUSI' && (tStop || distTime)) timeHeadline = `${tStop || tStart} - ${distTime || tStop} WITA`;
-  else if (stage === 'BERANGKAT' && tStop) timeHeadline = `${tStart} - ${tStop} WITA`;
+  let timeHeadline = `${tStart} WIB • Mixing`;
+  if (stage === 'DISTRIBUSI' && (tStop || distTime)) timeHeadline = `${tStop || tStart} - ${distTime || tStop} WIB`;
+  else if (stage === 'BERANGKAT' && tStop) timeHeadline = `${tStart} - ${tStop} WIB`;
 
   let statusWord = 'Sedang mixing', statusColor = 'text-amber-600';
   let shortMsg = 'Loader menuang & auger mixer sedang beroperasi.';
