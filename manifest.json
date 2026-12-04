@@ -1,0 +1,25 @@
+{
+  "name": "DairyFeed Pro \u2014 BRK Dairy Farm",
+  "short_name": "DairyFeed BRK",
+  "description": "Dashboard Operasional & Live Tracking Feeding Departemen Dairy Farm BRK",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
