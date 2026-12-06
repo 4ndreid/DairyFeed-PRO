@@ -231,6 +231,28 @@ body>header .w-10.h-10{color:#fff}
 #btnTheme{width:38px;height:36px;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
 #btnTheme svg{width:18px;height:18px}
 html[data-theme=dark] #btnTheme .ic-moon,html[data-theme=light] #btnTheme .ic-sun{display:none}
+
+/* ===== PETA DISTRIBUSI KANDANG ===== */
+.dmap-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:20px;background:var(--tint);border:1px solid var(--bd)}
+.dmap-svg{display:block;width:100%;min-width:640px;height:auto}
+.dmap-svg text{font-family:'OPPO Sans','Figtree',system-ui,sans-serif;pointer-events:none}
+.kpen rect{stroke:rgba(15,23,42,.35);stroke-width:1.5;transition:fill .5s,stroke .5s}
+.kpen{cursor:pointer}
+.kpen[data-st=white] rect{fill:#f8fafc}.kpen[data-st=white] text{fill:#0f172a}
+.kpen[data-st=orange] rect{fill:#f59e0b;stroke:#b45309;animation:penPulse 1.4s ease-in-out infinite}.kpen[data-st=orange] text{fill:#2a1600}
+.kpen[data-st=green] rect{fill:#22c55e;stroke:#15803d}.kpen[data-st=green] text{fill:#03200d}
+.kpen.sel rect{stroke-width:3.5;stroke:#0ea5e9}
+.kpen.pop rect{animation:penPop .7s var(--sp)}
+@keyframes penPulse{50%{filter:brightness(1.18)}}
+@keyframes penPop{0%{transform:scale(1)}40%{transform:scale(1.08)}100%{transform:scale(1)}}
+.kpen rect{transform-box:fill-box;transform-origin:center}
+.dmap-route{fill:none;stroke:#f59e0b;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:2 14;opacity:.9;animation:routeFlow .9s linear infinite}
+@keyframes routeFlow{to{stroke-dashoffset:-16}}
+.mixer-spin{transform-box:fill-box;transform-origin:center;animation:spinSlow 1.1s linear infinite}
+.mixer-ring{transform-box:fill-box;transform-origin:center;animation:ringOut 1.6s ease-out infinite}
+@keyframes ringOut{from{opacity:.8;transform:scale(.7)}to{opacity:0;transform:scale(1.6)}}
+.dmap-chip{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--tint);border:1px solid var(--bd);color:var(--ink2)}
+.dmap-dot{width:11px;height:11px;border-radius:4px;border:1.5px solid rgba(15,23,42,.35)}
 /* label halaman sesaat (karena nav hanya ikon) */
 #navToast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translate(-50%,8px);z-index:46;padding:7px 14px;border-radius:999px;font-size:12px;font-weight:700;background:var(--sheet);color:var(--ink);border:1px solid var(--hl);box-shadow:var(--sh);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s,transform .25s}
 #navToast.show{opacity:1;transform:translate(-50%,0)}
@@ -421,6 +443,27 @@ html[data-theme=dark] #btnTheme .ic-moon,html[data-theme=light] #btnTheme .ic-su
           <button onclick="setFlowMode('BERANGKAT')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200">2. Berangkat (<span id="badgeStepBerangkat">0</span>)</button>
           <button onclick="setFlowMode('DISTRIBUSI')" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">3. Distribusi (<span id="badgeStepDist">0</span>)</button>
         </div>
+      </div>
+
+      <!-- PETA DISTRIBUSI ANIMASI -->
+      <div id="distMapCard" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm animate-card">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Peta Distribusi Pakan per Kandang</h3>
+            <p id="mapShiftLabel" class="text-xs text-slate-500 mt-0.5">—</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="btnMapLive" onclick="setMapMode('LIVE')" class="phase-pill active px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">● Live</button>
+            <button type="button" id="btnMapDemo" onclick="setMapMode('DEMO')" class="phase-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">▶ Simulasi</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mt-3" aria-label="Keterangan warna">
+          <span class="dmap-chip"><i class="dmap-dot" style="background:#f8fafc"></i>Belum distribusi <b id="mapCntWhite">0</b></span>
+          <span class="dmap-chip"><i class="dmap-dot" style="background:#f59e0b"></i>Dalam proses <b id="mapCntOrange">0</b></span>
+          <span class="dmap-chip"><i class="dmap-dot" style="background:#22c55e"></i>Sudah distribusi <b id="mapCntGreen">0</b></span>
+        </div>
+        <div class="dmap-scroll mt-3"><svg id="distMapSvg" class="dmap-svg" viewBox="0 0 930 905" role="img" aria-label="Denah kandang dan jalur distribusi pakan"></svg></div>
+        <p id="mapInfo" class="text-xs text-slate-500 mt-2" role="status">Ketuk kandang untuk melihat status. Geser peta ke samping bila terpotong di HP.</p>
       </div>
 
       <!-- FEATURED TRACKER CARD (DENGAN RINCIAN PENGISIAN ITEM) -->
@@ -890,7 +933,7 @@ function dccBucketOf(dcc) {
 // ============================================================================
 // FETCH LIVE DATA
 // ============================================================================
-async function fetchLiveData(forceRefresh = false) {
+async function fetchLiveData(forceRefresh = false, silent = false) {
   const url = getApiUrl();
   const badge = document.getElementById('connBadge');
   const icon = document.getElementById('refreshIcon');
@@ -919,7 +962,7 @@ async function fetchLiveData(forceRefresh = false) {
     console.error(err);
     badge.textContent = 'SYNC GAGAL (FALLBACK)';
     badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40';
-    alert('Gagal mengambil data Live:\n' + err.message);
+    if (!silent) alert('Gagal mengambil data Live:\n' + err.message);
   } finally {
     icon.classList.remove('spin-icon');
   }
@@ -1407,6 +1450,298 @@ function renderAllBatchTrackerCards() {
   }).join('');
 }
 
+
+// ============================================================================
+// PETA DISTRIBUSI KANDANG (animasi Mixing -> Berangkat -> Distribusi, reset tiap shift, zona WIB)
+// ============================================================================
+const MAP_JX = { 6: 83, 5: 225, 4: 367, 3: 511, 2: 651, 1: 794 };           // sumbu jalur distribusi tiap pasang kandang
+const MAP_HUB = { x: 722, y: 627 };                                          // pertigaan jalur bawah (depan Feed Proses)
+const MAP_PENS = (() => {
+  const o = {};
+  [6, 5, 4, 3, 2, 1].forEach(n => { o[n + 'B'] = { x: MAP_JX[n] - 64, w: 54, y: 6, h: 239, label: n + 'B', jx: MAP_JX[n], top: true };
+                                     o[n + 'A'] = { x: MAP_JX[n] + 10, w: 54, y: 6, h: 239, label: n + 'A', jx: MAP_JX[n], top: true }; });
+  o.Y1 = { x: 661, w: 54, y: 330, h: 238, label: 'Yearling 1', short: 'Y1', jx: 651, top: false };
+  o.Y2 = { x: 730, w: 54, y: 330, h: 238, label: 'Yearling 2', short: 'Y2', jx: 794, top: false };
+  o.Y3 = { x: 805, w: 54, y: 330, h: 238, label: 'Yearling 3', short: 'Y3', jx: 794, top: false };
+  return o;
+})();
+const MAP_CODES = Object.keys(MAP_PENS);
+const MAP_SHIFT_NAMES = { 1: 'Shift 1 (pagi) 06:00–14:00', 2: 'Shift 2 (siang) 14:00–22:00', 3: 'Shift 3 (malam) 22:00–06:00' };
+let MAP_MODE = 'LIVE', MAP_RAF = 0, MAP_SEL = null, MAP_BUILT = false, MAP_LAST_SHIFT = null, MAP_RESET_NOTE_UNTIL = 0;
+let MAP_DEMO_T0 = 0, MAP_LAST_SYNC = 0, MAP_LAST_STATE = {};
+const MAP_ROUTE_CACHE = {};
+let MAP_USER_SCROLL_UNTIL = 0;
+
+/* --- waktu dinding WIB (Asia/Jakarta), dinyatakan sebagai "epoch semu" ms agar mudah dibandingkan --- */
+function wibNowMs() {
+  const f = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+  const o = {}; f.formatToParts(new Date()).forEach(x => { o[x.type] = x.value; });
+  return Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute, +o.second) + (Date.now() % 1000);
+}
+function wallMs(dateStr, timeStr) {
+  const d = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr || '')), t = /^(\d{1,2}):(\d{2})/.exec(String(timeStr || ''));
+  if (!d || !t) return NaN;
+  return Date.UTC(+d[1], +d[2] - 1, +d[3], +t[1], +t[2], 0);
+}
+function shiftWindow(nowMs) {
+  const n = new Date(nowMs), h = n.getUTCHours(), day0 = Date.UTC(n.getUTCFullYear(), n.getUTCMonth(), n.getUTCDate());
+  const H = 3600000; let start, no;
+  if (h >= 6 && h < 14) { start = day0 + 6 * H; no = 1; }
+  else if (h >= 14 && h < 22) { start = day0 + 14 * H; no = 2; }
+  else { start = h >= 22 ? day0 + 22 * H : day0 - 2 * H; no = 3; }
+  return { no, start, end: start + 8 * H, key: no + '@' + start };
+}
+const pad2 = (n) => String(n).padStart(2, '0');
+const fmtClock = (ms) => { const d = new Date(ms); return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes()) + ':' + pad2(d.getUTCSeconds()); };
+
+/* --- tujuan kandang dari teks grup, mis. "LATE - (3A), LATE - (2A)", "EARLY - (4A/4B)", "YEARLING 2" --- */
+function parseKandang(text) {
+  const t = String(text || '').toUpperCase(), out = new Set();
+  let m; const re = /\b([1-6])\s*([AB])\b/g;
+  while ((m = re.exec(t))) out.add(m[1] + m[2]);
+  if (t.includes('YEARLING')) {
+    const ys = [...t.matchAll(/YEARLING\D{0,6}([1-3])/g)].map(x => 'Y' + x[1]);
+    (ys.length ? ys : ['Y1', 'Y2', 'Y3']).forEach(c => out.add(c));
+  }
+  return [...out];
+}
+
+/* --- rute: Feed Proses -> pertigaan -> (trunk) -> jalur kandang. Banyak tujuan = singgah satu per satu --- */
+function routeLeg(code) {
+  const p = MAP_PENS[code], H = MAP_HUB;
+  if (p.top) return [[439, H.y], [439, 304], [p.jx, 304], [p.jx, 125]];
+  return [[p.jx, H.y], [p.jx, 450]];
+}
+function buildRoute(codes) {
+  const key = codes.join(',');
+  if (MAP_ROUTE_CACHE[key]) return MAP_ROUTE_CACHE[key];
+  const H = MAP_HUB, stops = {};
+  codes.forEach(c => { const q = MAP_PENS[c], k = (q.top ? 'T' : 'Y') + q.jx; (stops[k] = stops[k] || { codes: [], first: c }).codes.push(c); });
+  const list = Object.values(stops).sort((x, y) => {
+    const f = (c) => MAP_PENS[c].top ? Math.abs(MAP_PENS[c].jx - 439) : 2000 + Math.abs(MAP_PENS[c].jx - 722);
+    return f(x.first) - f(y.first);
+  });
+  const pts = [[722, 738], [H.x, H.y]], stopIdx = [];
+  list.forEach((st, i) => {
+    const leg = routeLeg(st.first);
+    leg.forEach(pt => pts.push(pt));
+    stopIdx.push(pts.length - 1);
+    if (i < list.length - 1) { leg.slice(0, -1).reverse().forEach(pt => pts.push(pt)); pts.push([H.x, H.y]); }
+  });
+  let total = 0; const cum = [0];
+  for (let i = 1; i < pts.length; i++) { total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); cum.push(total); }
+  const order = [], stopFrac = [];
+  list.forEach((st, i) => st.codes.forEach(c => { order.push(c); stopFrac.push(cum[stopIdx[i]] / total); }));   // A & B sejalur = satu pemberhentian
+  const r = { key, order, pts, total, stopFrac, d: 'M' + pts.map(q => q[0] + ',' + q[1]).join(' L') };
+  return (MAP_ROUTE_CACHE[key] = r);
+}
+function pointOnRoute(r, frac) {
+  let target = Math.max(0, Math.min(1, frac)) * r.total, acc = 0;
+  for (let i = 1; i < r.pts.length; i++) {
+    const seg = Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1]);
+    if (acc + seg >= target || i === r.pts.length - 1) { const k = seg ? (target - acc) / seg : 0; return [r.pts[i - 1][0] + (r.pts[i][0] - r.pts[i - 1][0]) * k, r.pts[i - 1][1] + (r.pts[i][1] - r.pts[i - 1][1]) * k]; }
+    acc += seg;
+  }
+  return r.pts[r.pts.length - 1];
+}
+
+/* --- membangun SVG statis (denah) --- */
+function buildDistMap() {
+  const svg = document.getElementById('distMapSvg');
+  if (!svg) return;
+  const Y = '#facc15';
+  let h = '';
+  // jalur kuning
+  Object.values(MAP_JX).forEach(jx => { h += `<rect x="${jx - 10}" y="6" width="20" height="306" fill="${Y}"/>`; });
+  h += `<rect x="73" y="297" width="731" height="15" fill="${Y}"/>`;                    // pita atas
+  h += `<rect x="431" y="297" width="16" height="338" fill="${Y}"/>`;                   // batang tengah
+  h += `<rect x="431" y="620" width="373" height="15" fill="${Y}"/>`;                   // pita bawah
+  [651, 794].forEach(jx => { h += `<rect x="${jx - 10}" y="330" width="20" height="305" fill="${Y}"/>`; });
+  h += `<rect x="714" y="627" width="16" height="115" fill="${Y}"/>`;                   // batang ke Feed Proses
+  // kandang
+  MAP_CODES.forEach(c => {
+    const p = MAP_PENS[c], cx = p.x + p.w / 2;
+    const label = p.top ? `<text x="${cx}" y="${p.y + 100}" text-anchor="middle" font-size="12" font-weight="600">kandang</text><text x="${cx}" y="${p.y + 124}" text-anchor="middle" font-size="22" font-weight="800">${p.label}</text>`
+                        : `<text x="${cx}" y="${p.y + 100}" text-anchor="middle" font-size="12" font-weight="600">Yearling</text><text x="${cx}" y="${p.y + 124}" text-anchor="middle" font-size="22" font-weight="800">${p.short.slice(1)}</text>`;
+    h += `<g class="kpen" id="kp-${c}" data-code="${c}" data-st="white" tabindex="0" role="button" aria-label="Kandang ${p.label}"><rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="4"/>${label}</g>`;
+  });
+  // Feed Proses
+  h += `<g id="mapFeed"><rect x="641" y="738" width="271" height="152" rx="6" fill="#bae6fd" stroke="#0369a1" stroke-opacity=".5" stroke-width="1.5"/>
+    <text x="776" y="778" text-anchor="middle" font-size="22" font-weight="800" fill="#0c4a6e">FEED PROSES</text>
+    <g id="mapMixer" style="display:none"><circle class="mixer-ring" cx="776" cy="826" r="26" fill="none" stroke="#f59e0b" stroke-width="3"/>
+      <g class="mixer-spin"><circle cx="776" cy="826" r="19" fill="#fff" stroke="#0369a1" stroke-width="2"/><path d="M776 810v32M760 826h32M765 815l22 22M787 815l-22 22" stroke="#0369a1" stroke-width="3" stroke-linecap="round"/></g></g>
+    <text id="mapFeedL1" x="776" y="868" text-anchor="middle" font-size="14" font-weight="700" fill="#0c4a6e"></text>
+    <text id="mapFeedL2" x="776" y="885" text-anchor="middle" font-size="12" font-weight="600" fill="#075985"></text></g>`;
+  h += `<g id="mapRoutes"></g><g id="mapTractors"></g>`;
+  svg.innerHTML = h;
+  svg.querySelectorAll('.kpen').forEach(g => {
+    const pick = () => { MAP_SEL = g.dataset.code; renderMapInfo(); };
+    g.addEventListener('click', pick);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  });
+  const sc = svg.parentElement;   // jangan melawan geseran jari pengguna selama 6 detik
+  ['touchstart', 'wheel', 'pointerdown'].forEach(ev => sc.addEventListener(ev, () => { MAP_USER_SCROLL_UNTIL = Date.now() + 6000; }, { passive: true }));
+  MAP_BUILT = true;
+}
+
+/* --- model status: LIVE dari data Sheets, hanya batch pada shift berjalan --- */
+function travelEstimateMs(batches) {
+  const ds = [];
+  batches.forEach(b => (b.distPens || []).forEach(p => {
+    if (!p.done || !p.waktu || !b.stopMix) return;
+    const a = wallMs('2000-01-01', b.stopMix), z = wallMs('2000-01-01', p.waktu);
+    let dm = (z - a) / 60000; if (dm < 0) dm += 1440;
+    if (dm >= 2 && dm <= 60) ds.push(dm);
+  }));
+  const m = ds.length ? ds.reduce((x, y) => x + y, 0) / ds.length : 15;
+  return m * 60000;
+}
+function liveMapState(now) {
+  const win = shiftWindow(now), all = APP_DATA.inputData?.batches || [];
+  const batches = all.filter(b => { const t = wallMs(b.date, b.startMix || b.time); return t >= win.start && t < win.end; });
+  const travel = travelEstimateMs(all);
+  const st = { win, pens: {}, mixers: [], tractors: [], unmapped: 0, travel };
+  MAP_CODES.forEach(c => { st.pens[c] = { st: 'white', info: 'Belum ada distribusi pada shift ini.' }; });
+  batches.forEach(b => {
+    const codes = parseKandang(b.group);
+    if (!codes.length) { st.unmapped++; return; }
+    const stage = String(b.stage || '').toUpperCase();
+    const doneSet = new Set(), listed = new Set();
+    (b.distPens || []).forEach(dp => parseKandang(dp.pen).forEach(c => { listed.add(c); if (dp.done) doneSet.add(c); }));
+    const kg = fmtNum(b.totalKg) + ' kg';
+    codes.forEach(c => {
+      let state = 'orange', note;
+      if (stage === 'DISTRIBUSI') { if (doneSet.has(c) || !listed.size) state = 'green'; }
+      if (state === 'green') note = `${b.id} sudah didistribusikan (${kg}).`;
+      else if (stage === 'MIXING') note = `${b.id} sedang mixing untuk kandang ini (${kg}).`;
+      else if (stage === 'BERANGKAT') note = `${b.id} berangkat menuju kandang ini (${kg}).`;
+      else note = `${b.id} menunggu distribusi ke kandang ini.`;
+      const cur = st.pens[c];
+      if (state === 'orange' || cur.st === 'white') st.pens[c] = { st: state, info: note, batch: b.id };   // oranye = sedang aktif, menang atas hijau
+    });
+    if (stage === 'MIXING') st.mixers.push({ id: b.id, startMs: wallMs(b.date, b.startMix || b.time), codes });
+    else if (stage === 'BERANGKAT') {
+      const stop = wallMs(b.date, b.stopMix), p = isNaN(stop) ? 0.05 : Math.min(0.96, Math.max(0.03, (now - stop) / travel));
+      st.tractors.push({ id: b.id, codes: codes.filter(c => st.pens[c].st !== 'green'), p });
+    }
+  });
+  return st;
+}
+
+/* --- model status: SIMULASI (siklus 1 shift dipercepat) --- */
+const DEMO_BATCHES = [
+  { id: 'DEMO-1', codes: ['6A', '6B'] }, { id: 'DEMO-2', codes: ['5A', '5B', '4A', '4B'] },
+  { id: 'DEMO-3', codes: ['Y1', 'Y2', 'Y3'] }, { id: 'DEMO-4', codes: ['3A', '3B'] }, { id: 'DEMO-5', codes: ['2B', '1A'] }
+];
+function demoMapState(t) {
+  const MIX = 2800, GAP = 5200, st = { win: null, pens: {}, mixers: [], tractors: [], unmapped: 0, demo: true };
+  MAP_CODES.forEach(c => { st.pens[c] = { st: 'white', info: 'Simulasi: belum distribusi.' }; });
+  DEMO_BATCHES.forEach((b, i) => {
+    const r = buildRoute(b.codes), t0 = i * GAP, tMixEnd = t0 + MIX, travel = 3200 + 2400 * b.codes.length;
+    if (t < t0) return;
+    if (t < tMixEnd) { b.codes.forEach(c => { st.pens[c] = { st: 'orange', info: `${b.id}: sedang mixing.`, batch: b.id }; }); st.mixers.push({ id: b.id, startMs: Date.now() - (t - t0), codes: b.codes, demo: true }); return; }
+    const p = Math.min(1, (t - tMixEnd) / travel);
+    r.order.forEach((c, k) => { st.pens[c] = (p >= r.stopFrac[k]) ? { st: 'green', info: `${b.id}: sudah didistribusikan.`, batch: b.id } : { st: 'orange', info: `${b.id}: berangkat menuju kandang ini.`, batch: b.id }; });
+    if (p < 1) st.tractors.push({ id: b.id, codes: b.codes, p });
+  });
+  return st;
+}
+
+/* --- penerapan ke SVG per frame --- */
+function applyMapState(st, now) {
+  const svg = document.getElementById('distMapSvg'); if (!svg) return;
+  const cnt = { white: 0, orange: 0, green: 0 };
+  MAP_CODES.forEach(c => {
+    const g = svg.querySelector('#kp-' + c), s = st.pens[c];
+    cnt[s.st]++;
+    if (g.dataset.st !== s.st) {
+      g.dataset.st = s.st;
+      if (s.st === 'green') { g.classList.add('pop'); setTimeout(() => g.classList.remove('pop'), 750); }
+    }
+    g.classList.toggle('sel', c === MAP_SEL);
+  });
+  MAP_LAST_STATE = st;
+  ['White', 'Orange', 'Green'].forEach(k => { const el = document.getElementById('mapCnt' + k); if (el) el.textContent = cnt[k.toLowerCase()]; });
+
+  // Feed Proses (mixer)
+  const mixer = svg.querySelector('#mapMixer'), l1 = svg.querySelector('#mapFeedL1'), l2 = svg.querySelector('#mapFeedL2');
+  if (st.mixers.length) {
+    const m = st.mixers[st.mixers.length - 1], el = Math.max(0, Math.floor(((m.demo ? Date.now() : now) - m.startMs) / 1000));
+    mixer.style.display = ''; l1.textContent = `Mixing ${m.id} • ${pad2(Math.floor(el / 60))}:${pad2(el % 60)}`;
+    l2.textContent = '→ ' + m.codes.join(', ') + (st.mixers.length > 1 ? `  (+${st.mixers.length - 1} batch)` : '');
+  } else { mixer.style.display = 'none'; l1.textContent = st.tractors.length ? 'Mixer kosong' : 'Menunggu batch'; l2.textContent = st.tractors.length ? st.tractors.length + ' traktor di jalan' : ''; }
+
+  // traktor + rute
+  const gT = svg.querySelector('#mapTractors'), gR = svg.querySelector('#mapRoutes'), alive = new Set();
+  let followX = null;
+  st.tractors.forEach(t => {
+    if (!t.codes.length) return;
+    const r = buildRoute(t.codes); alive.add(t.id);
+    let tr = gT.querySelector('[data-tid="' + t.id + '"]'), rt = gR.querySelector('[data-tid="' + t.id + '"]');
+    if (!rt) { rt = document.createElementNS('http://www.w3.org/2000/svg', 'path'); rt.setAttribute('class', 'dmap-route'); rt.dataset.tid = t.id; gR.appendChild(rt); }
+    if (rt.dataset.k !== r.key) { rt.setAttribute('d', r.d); rt.dataset.k = r.key; }
+    if (!tr) { tr = document.createElementNS('http://www.w3.org/2000/svg', 'g'); tr.dataset.tid = t.id;
+      tr.innerHTML = `<rect x="-34" y="-46" width="68" height="20" rx="10" fill="#fff" stroke="#b45309" stroke-width="1.5"/><text x="0" y="-32" text-anchor="middle" font-size="12" font-weight="800" fill="#7c2d12">${t.id.replace('BATCH-', 'B')}</text><text x="0" y="12" text-anchor="middle" font-size="32">🚜</text>`;
+      gT.appendChild(tr); }
+    const [x, y] = pointOnRoute(r, t.p); tr.setAttribute('transform', `translate(${x.toFixed(1)},${y.toFixed(1)})`);
+    if (followX === null) followX = x;
+  });
+  if (followX === null && st.mixers.length) followX = 776;
+  const sc = svg.parentElement;
+  if (followX !== null && Date.now() > MAP_USER_SCROLL_UNTIL && sc.scrollWidth > sc.clientWidth + 4) {
+    const target = followX * (svg.clientWidth / 930) - sc.clientWidth / 2;
+    sc.scrollLeft += (Math.max(0, target) - sc.scrollLeft) * 0.06;
+  }
+  [...gT.children].forEach(n => { if (!alive.has(n.dataset.tid)) n.remove(); });
+  [...gR.children].forEach(n => { if (!alive.has(n.dataset.tid)) n.remove(); });
+}
+
+function renderMapInfo() {
+  const el = document.getElementById('mapInfo'); if (!el) return;
+  if (!MAP_SEL) { el.textContent = 'Ketuk kandang untuk melihat status. Geser peta ke samping bila terpotong di HP.'; return; }
+  const s = MAP_LAST_STATE.pens && MAP_LAST_STATE.pens[MAP_SEL], p = MAP_PENS[MAP_SEL];
+  const nm = { white: 'Putih • belum distribusi', orange: 'Oranye • dalam proses', green: 'Hijau • sudah distribusi' };
+  el.textContent = s ? `${p.top ? 'Kandang' : ''} ${p.label}: ${nm[s.st]}. ${s.info}`.trim() : '';
+}
+
+function mapHeaderText(st, now) {
+  const el = document.getElementById('mapShiftLabel'); if (!el) return;
+  if (st.demo) { el.textContent = 'Mode simulasi — siklus 1 shift dipercepat, bukan data asli. Setelah semua hijau peta direset otomatis.'; return; }
+  const left = Math.max(0, st.win.end - now), hh = Math.floor(left / 3600000), mm = Math.floor((left % 3600000) / 60000);
+  const rs = pad2(new Date(st.win.end).getUTCHours()) + ':00';
+  let t = `${MAP_SHIFT_NAMES[st.win.no]} WIB • ${fmtClock(now)} WIB • reset otomatis ${rs} WIB (${hh}j ${mm}m lagi)`;
+  if (now < MAP_RESET_NOTE_UNTIL) t = `✓ Shift baru dimulai — peta direset. ` + t;
+  if (st.unmapped) t += ` • ${st.unmapped} batch tidak punya kode kandang di peta`;
+  el.textContent = t;
+}
+
+function mapFrame() {
+  MAP_RAF = 0;
+  if (ACTIVE_TAB !== 'flow' || document.hidden || !MAP_BUILT) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let st, now = wibNowMs();
+  if (MAP_MODE === 'DEMO') {
+    if (!MAP_DEMO_T0) MAP_DEMO_T0 = performance.now();
+    st = demoMapState((performance.now() - MAP_DEMO_T0) % 36500);   // akhir siklus = peta kembali putih (simulasi reset shift)
+  } else {
+    st = liveMapState(now);
+    if (MAP_LAST_SHIFT && MAP_LAST_SHIFT !== st.win.key) MAP_RESET_NOTE_UNTIL = now + 15000;
+    MAP_LAST_SHIFT = st.win.key;
+    if (Date.now() - MAP_LAST_SYNC > 60000) { MAP_LAST_SYNC = Date.now(); if (getApiUrl()) fetchLiveData(false, true); }   // sinkron senyap tiap 60 dtk
+  }
+  applyMapState(st, now); mapHeaderText(st, now); renderMapInfo();
+  MAP_RAF = requestAnimationFrame(() => { if (reduce) setTimeout(mapFrame, 1000); else mapFrame(); });
+}
+function startMapLoop() { if (!MAP_RAF) MAP_RAF = requestAnimationFrame(mapFrame); }
+function setMapMode(mode) {
+  MAP_MODE = mode; MAP_DEMO_T0 = 0; MAP_SEL = null;
+  document.getElementById('btnMapLive')?.classList.toggle('active', mode === 'LIVE');
+  document.getElementById('btnMapDemo')?.classList.toggle('active', mode === 'DEMO');
+  startMapLoop();
+}
+function renderDistMap() { if (!MAP_BUILT) buildDistMap(); MAP_LAST_SYNC = Date.now(); startMapLoop(); }
+document.addEventListener('visibilitychange', () => { if (!document.hidden) startMapLoop(); });
+
 function renderFlow() {
   const lf = APP_DATA.liveFlow || {};
   const allBatches = APP_DATA.inputData?.batches || [];
@@ -1455,6 +1790,7 @@ function renderFlow() {
       }).join('')
     : `<tr><td colspan="4" class="py-6 text-center text-slate-400">Belum ada batch berstatus Distribusi hari ini.</td></tr>`;
 
+  renderDistMap();
   renderAllBatchTrackerCards();
   if (FLOW_MODE === 'AUTO') setFlowMode('AUTO');
   else renderFeaturedTracker();
