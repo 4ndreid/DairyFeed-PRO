@@ -876,6 +876,68 @@ C.animation.duration=1100;C.animation.easing='easeOutQuart';C.elements.bar.borde
 C.elements.line.tension=.4;C.elements.line.borderWidth=3;C.elements.point.radius=3;C.elements.point.hoverRadius=7;
 C.plugins.legend.labels.usePointStyle=true;C.plugins.legend.labels.boxWidth=8;
 C.plugins.tooltip.backgroundColor=dk?'rgba(20,28,38,.95)':'rgba(20,32,43,.92)';C.plugins.tooltip.cornerRadius=14;C.plugins.tooltip.padding=12;}
+
+/* Label angka otomatis di semua grafik (tanpa perlu hover). Matikan per grafik: options.plugins.valueLabels.display=false */
+const ValueLabels = {
+  id: 'valueLabels',
+  defaults: { display: true },
+  afterDatasetsDraw(chart, args, opts) {
+    if (opts && opts.display === false) return;
+    const ctx = chart.ctx, dk = document.documentElement.getAttribute('data-theme') === 'dark';
+    const ink = dk ? '#EAF1F7' : '#14202B', halo = dk ? 'rgba(11,17,24,.85)' : 'rgba(255,255,255,.9)';
+    const fmt = (v) => { const a = Math.abs(v); const d = a >= 100 ? 0 : (a >= 10 ? 1 : 2);
+      return Number(v).toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: d }); };
+    const area = chart.chartArea;
+    ctx.save();
+    ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const put = (txt, x, y, o = {}) => {
+      ctx.font = `700 ${o.size || 10}px 'OPPO Sans','Figtree',system-ui,sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.save(); ctx.translate(x, y); if (o.rot) ctx.rotate(-Math.PI / 2);
+      ctx.lineWidth = 3; ctx.strokeStyle = o.halo || halo; ctx.strokeText(txt, 0, 0);
+      ctx.fillStyle = o.color || ink; ctx.fillText(txt, 0, 0); ctx.restore();
+    };
+    const width = (txt, size = 10) => { ctx.font = `700 ${size}px 'OPPO Sans','Figtree',system-ui,sans-serif`; return ctx.measureText(txt).width; };
+
+    chart.data.datasets.forEach((ds, di) => {
+      if (!chart.isDatasetVisible(di)) return;
+      const meta = chart.getDatasetMeta(di), type = meta.type;
+      const stacked = !!(meta.controller && chart.options.scales && chart.options.scales[meta.vScale?.id]?.stacked);
+      let lastX = -1e9;
+      meta.data.forEach((el, i) => {
+        const raw = ds.data[i], v = (raw && typeof raw === 'object') ? raw.y : raw;
+        if (v === null || v === undefined || isNaN(v) || el.skip) return;
+        const txt = fmt(v);
+        if (type === 'bar') {
+          const bw = el.width || 0, bh = Math.abs(el.base - el.y);
+          if (stacked) {                                  // di dalam segmen; lewati segmen terlalu kecil
+            if (Number(v) === 0 || bh < 13 || bw < width(txt, 9) + 2) return;
+            put(txt, el.x, (el.y + el.base) / 2, { size: 9, color: '#fff', halo: 'rgba(0,0,0,.55)' });
+          } else {
+            const tw = width(txt), rot = tw > bw + 6, neg = v < 0;
+            const y = neg ? el.y + (rot ? tw / 2 + 6 : 9) : el.y - (rot ? tw / 2 + 5 : 9);
+            if (y < area.top - 14 || y > area.bottom + 14) return;
+            put(txt, el.x, y, { rot });
+          }
+        } else if (type === 'line') {
+          const tw = width(txt);
+          if (el.x - lastX < tw + 6) return;               // jarang-kan bila titik terlalu rapat
+          lastX = el.x;
+          if (el.y < area.top - 14 || el.y > area.bottom + 14) return;
+          put(txt, el.x, el.y - 11);
+        } else if (type === 'doughnut' || type === 'pie') {
+          const total = ds.data.reduce((a, b) => a + (Number(b) || 0), 0) || 1, pct = v / total * 100;
+          if (pct < 4) return;
+          const c = el.getCenterPoint();
+          put(txt, c.x, c.y - 6, { size: 11, color: '#fff', halo: 'rgba(0,0,0,.55)' });
+          put(pct.toFixed(0) + '%', c.x, c.y + 8, { size: 9, color: '#fff', halo: 'rgba(0,0,0,.55)' });
+        }
+      });
+    });
+    ctx.restore();
+  }
+};
+if (window.Chart) { Chart.register(ValueLabels); Chart.defaults.layout.padding = { top: 20, right: 6, left: 2, bottom: 2 }; Chart.defaults.scales.linear.grace = '8%'; }
 applyChartTheme();
 </script>
 
