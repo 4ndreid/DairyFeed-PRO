@@ -16,6 +16,8 @@
   <title>DairyFeed Pro V5 — BRK Dairy Farm Live Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
@@ -393,7 +395,14 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
       <div id="overviewLiveTracker" onclick="switchTab('flow')" class="cursor-pointer animate-card stagger-2"></div>
 
       <!-- PANEL REAL-TIME PROSES CHOPPER & KENDARAAN BESOK -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-card stagger-3">
+      <div class="flex flex-wrap items-center justify-between gap-2 animate-card stagger-3">
+        <p class="text-xs font-extrabold text-slate-600 uppercase tracking-wide">Laporan Real-Time Chopper &amp; Antrean Kendaraan</p>
+        <button id="btnDownloadChopperImg" type="button" onclick="downloadChopperImage()" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md shadow-emerald-600/25 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+          <span>Download Gambar (WA)</span>
+        </button>
+      </div>
+      <div id="chopperKendaraanPanel" class="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-card stagger-3 p-2 -m-2 rounded-3xl">
         <!-- 1. REAL-TIME PROSES CHOPPER -->
         <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-4">
           <div class="flex items-start justify-between gap-2">
@@ -2749,6 +2758,37 @@ function openP2hHistory(idx) {
 function openConfigModal() { document.getElementById('inputApiUrl').value = getApiUrl(); document.getElementById('configModal').classList.remove('hidden'); }
 function closeConfigModal() { document.getElementById('configModal').classList.add('hidden'); }
 function saveApiUrl() { closeConfigModal(); fetchLiveData(true); pollLive(true); }
+
+async function downloadChopperImage() {
+  const panel = document.getElementById('chopperKendaraanPanel');
+  const btn = document.getElementById('btnDownloadChopperImg');
+  if (!panel) return;
+  if (typeof html2canvas === 'undefined') {
+    alert('Library html2canvas belum selesai dimuat. Pastikan koneksi internet aktif lalu coba lagi.');
+    return;
+  }
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span>Memproses gambar...</span>'; }
+  try {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    const canvas = await html2canvas(panel, {
+      scale: 2,
+      backgroundColor: isDark ? '#0B1118' : '#EEF2F7',
+      useCORS: true,
+      logging: false
+    });
+    const tgl = (APP_DATA.chopper && APP_DATA.chopper.latestDate) || new Date().toISOString().slice(0, 10);
+    const link = document.createElement('a');
+    link.download = `Laporan_Chopper_${tgl}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  } catch (err) {
+    console.error(err);
+    alert('Gagal membuat gambar: ' + (err.message || err));
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+  }
+}
 
 function exportCSV() {
   const daily = APP_DATA.daily || [];
