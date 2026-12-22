@@ -439,6 +439,32 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
               <div id="chpBar" class="h-full silage-fill rounded-full" style="width:0%"></div>
             </div>
           </div>
+
+          <!-- RINCIAN KENDARAAN & MENGINAP (KOLOM J:N) -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <p class="text-[11px] font-extrabold text-slate-700">Rincian Kendaraan (PickUp / Engkel / Truk)</p>
+            <div class="overflow-x-auto border border-slate-200/70 rounded-xl">
+              <table class="w-full text-[11px] text-center">
+                <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
+                  <tr>
+                    <th class="py-1.5 px-2 text-left">Ket.</th>
+                    <th class="py-1.5 px-2">PickUp</th>
+                    <th class="py-1.5 px-2">Engkel</th>
+                    <th class="py-1.5 px-2">Truk</th>
+                    <th class="py-1.5 px-2 font-bold text-slate-700">Total</th>
+                  </tr>
+                </thead>
+                <tbody id="tblChpKendaraan" class="divide-y divide-slate-100 font-semibold">
+                  <tr><td class="py-1.5 px-2 text-left">Rit</td><td>0</td><td>0</td><td>0</td><td class="font-bold">0</td></tr>
+                  <tr><td class="py-1.5 px-2 text-left">Kg</td><td>0</td><td>0</td><td>0</td><td class="font-bold">0</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="flex items-center justify-between bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 text-[11px]">
+              <span id="chpMenginapLbl" class="font-bold text-amber-800">Menginap Proses Besok</span>
+              <span id="chpMenginapVal" class="font-extrabold text-amber-900">0 rit • 0 kg</span>
+            </div>
+          </div>
         </div>
 
         <!-- 2. KENDARAAN SUDAH DATANG UNTUK CHOPPER BESOK -->
@@ -1283,15 +1309,16 @@ function renderOverview() {
       <div><p class="text-xs font-extrabold">${a.title}</p><p class="text-[11px] opacity-80 mt-0.5">${a.desc}</p></div>
     </div>`).join('');
 
-  const labels = daily.map(d => d.date.slice(5));
+  const recentDaily = daily.slice(-10);
+  const labels = recentDaily.map(d => d.date.slice(5));
   destroyChart('afiAdm');
   CHARTS.afiAdm = new Chart(document.getElementById('chartAfiAdm'), {
     type: 'bar',
     data: {
       labels,
       datasets: [
-        { label: 'Tonase AFI (Ton)', data: daily.map(d => Number(((grp === 'ALL' ? d.afiAct.total : (d.afiAct[grp] || 0)) / 1000).toFixed(1))), backgroundColor: 'rgba(14, 165, 233, 0.75)', borderRadius: 6, yAxisID: 'y' },
-        { label: 'ADM (L/ekor)', type: 'line', data: daily.map(d => (grp === 'FRESH' || grp === 'EARLY' || grp === 'LATE') ? (d.adm[grp] || 0) : (d.adm.avg || 0)), borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.35, borderWidth: 3, pointRadius: 3, yAxisID: 'y1' }
+        { label: 'Tonase AFI (Ton)', data: recentDaily.map(d => Number(((grp === 'ALL' ? d.afiAct.total : (d.afiAct[grp] || 0)) / 1000).toFixed(1))), backgroundColor: 'rgba(14, 165, 233, 0.75)', borderRadius: 6, yAxisID: 'y' },
+        { label: 'ADM (L/ekor)', type: 'line', data: recentDaily.map(d => (grp === 'FRESH' || grp === 'EARLY' || grp === 'LATE') ? (d.adm[grp] || 0) : (d.adm.avg || 0)), borderColor: '#10b981', backgroundColor: '#10b981', tension: 0.35, borderWidth: 3, pointRadius: 3, yAxisID: 'y1' }
       ]
     },
     options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false, title: { display: true, text: 'Ton' } }, y1: { position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'L/ekor' } } } }
@@ -1303,9 +1330,9 @@ function renderOverview() {
     data: {
       labels,
       datasets: [
-        { label: 'Fat %', data: daily.map(d => d.mq.fat), borderColor: '#f59e0b', tension: 0.35, borderWidth: 2.5 },
-        { label: 'Protein %', data: daily.map(d => d.mq.protein), borderColor: '#6366f1', tension: 0.35, borderWidth: 2.5 },
-        { label: 'Total Solid %', data: daily.map(d => d.mq.ts), borderColor: '#10b981', tension: 0.35, borderWidth: 2.5 }
+        { label: 'Fat %', data: recentDaily.map(d => d.mq.fat), borderColor: '#f59e0b', tension: 0.35, borderWidth: 2.5 },
+        { label: 'Protein %', data: recentDaily.map(d => d.mq.protein), borderColor: '#6366f1', tension: 0.35, borderWidth: 2.5 },
+        { label: 'Total Solid %', data: recentDaily.map(d => d.mq.ts), borderColor: '#10b981', tension: 0.35, borderWidth: 2.5 }
       ]
     },
     options: { responsive: true, maintainAspectRatio: false }
@@ -1681,6 +1708,30 @@ function renderChopperAndKendaraan() {
   el('chpSilaseRit').textContent = `${fmtNum(ch.silaseRit)} rit`;
   el('chpBarLabel').textContent = `${fmtNum(done)} / ${fmtNum(tot)} kg`;
   el('chpBar').style.width = `${pct}%`;
+
+  // Render Rincian Kendaraan & Menginap (Kolom J:N)
+  const rk = ch.rincianKendaraan || {};
+  const pk = rk.pickup || { rit: 0, kg: 0 };
+  const ek = rk.engkel || { rit: 0, kg: 0 };
+  const tr = rk.truk   || { rit: 0, kg: 0 };
+  const tt = rk.total  || { rit: 0, kg: 0 };
+  const tbRk = el('tblChpKendaraan');
+  if (tbRk) {
+    tbRk.innerHTML = `
+      <tr>
+        <td class="py-1.5 px-2 text-left text-slate-500">Rit</td>
+        <td>${fmtNum(pk.rit)}</td><td>${fmtNum(ek.rit)}</td><td>${fmtNum(tr.rit)}</td>
+        <td class="font-extrabold text-slate-900">${fmtNum(tt.rit)}</td>
+      </tr>
+      <tr>
+        <td class="py-1.5 px-2 text-left text-slate-500">Kg</td>
+        <td>${fmtNum(pk.kg)}</td><td>${fmtNum(ek.kg)}</td><td>${fmtNum(tr.kg)}</td>
+        <td class="font-extrabold text-emerald-700">${fmtNum(tt.kg)}</td>
+      </tr>`;
+  }
+  const mg = ch.menginap || { label: 'Menginap Proses', rit: 0, kg: 0 };
+  if (el('chpMenginapLbl')) el('chpMenginapLbl').textContent = mg.label;
+  if (el('chpMenginapVal')) el('chpMenginapVal').textContent = `${fmtNum(mg.rit)} rit • ${fmtNum(mg.kg)} kg`;
 
   const kb = APP_DATA.kendaraanBesok || { totalUnit: 0, totalTonase: 0, items: [] };
   el('kbBadge').textContent = `${fmtNum(kb.totalUnit)} Unit`;
