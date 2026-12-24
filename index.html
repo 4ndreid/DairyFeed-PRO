@@ -404,42 +404,42 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
       </div>
       <div id="chopperKendaraanPanel" class="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-card stagger-3 p-2 -m-2 rounded-3xl">
         <!-- 1. UPDATE DAILY MONITORING TEBON (REAL-TIME PROSES CHOPPER) -->
-        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-4">
+        <div id="chopperReportCard" class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-4">
           <div class="overflow-x-auto border border-emerald-800/30 rounded-xl shadow-sm">
             <table class="w-full text-xs text-center border-collapse">
               <thead>
                 <tr class="bg-[#1b5e20] text-white italic font-extrabold text-sm">
-                  <th id="chpUpdateTitle" colspan="10" class="py-2.5 px-3 tracking-wide">Update Daily Monitoring Tebon</th>
+                  <th id="chpUpdateTitle" colspan="10" class="py-2.5 px-3 tracking-wide text-center align-middle">Update Daily Monitoring Tebon</th>
                 </tr>
                 <tr class="bg-[#246b28] text-white text-[11px] font-bold italic">
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 whitespace-nowrap">Total Kebutuhan</th>
-                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40">Target</th>
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 whitespace-nowrap">Total Kedatangan</th>
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#00e600] text-slate-900 font-extrabold whitespace-nowrap">On Progress Chopper</th>
-                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40">Rincian Proses</th>
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#ffff00] text-slate-900 font-extrabold">Rafraksi</th>
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#e57373] text-white font-extrabold">Tolak</th>
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40">Selisih</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle whitespace-nowrap" style="vertical-align:middle">Total Kebutuhan</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40 text-center align-middle">Target</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle whitespace-nowrap" style="vertical-align:middle">Total Kedatangan</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#00e600] text-slate-900 font-extrabold text-center align-middle whitespace-nowrap" style="vertical-align:middle">On Progress Chopper</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40 text-center align-middle">Rincian Proses</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#ffff00] text-slate-900 font-extrabold text-center align-middle" style="vertical-align:middle">Rafraksi</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#e57373] text-white font-extrabold text-center align-middle" style="vertical-align:middle">Tolak</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle" style="vertical-align:middle">Selisih</th>
                 </tr>
                 <tr class="bg-[#246b28] text-white text-[11px] font-bold italic">
-                  <th class="py-1 px-2 border border-emerald-900/40">Harian</th>
-                  <th class="py-1 px-2 border border-emerald-900/40">Silase</th>
-                  <th class="py-1 px-2 border border-emerald-900/40">Harian</th>
-                  <th class="py-1 px-2 border border-emerald-900/40">Silase</th>
+                  <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Harian</th>
+                  <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Silase</th>
+                  <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Harian</th>
+                  <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Silase</th>
                 </tr>
               </thead>
               <tbody>
                 <tr class="bg-[#eef7e8] text-slate-900 font-bold text-xs sm:text-sm italic">
-                  <td id="chpTotalKebutuhan" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpTargetHarian" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpTargetSilase" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpTotalTon" class="py-2.5 px-2 border border-emerald-900/25 font-extrabold">0</td>
-                  <td id="chpDoneTon" class="py-2.5 px-2 border border-emerald-900/25 font-extrabold">0</td>
-                  <td id="chpHarianTon" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpSilaseTon" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpRafraksi" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpTolak" class="py-2.5 px-2 border border-emerald-900/25">0</td>
-                  <td id="chpSelisih" class="py-2.5 px-2 border border-emerald-900/25 bg-[#ffff00] text-slate-900 font-extrabold">0</td>
+                  <td id="chpTotalKebutuhan" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpTargetHarian" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpTargetSilase" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpTotalTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle font-extrabold">0</td>
+                  <td id="chpDoneTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle font-extrabold">0</td>
+                  <td id="chpHarianTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpSilaseTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpRafraksi" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpTolak" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpSelisih" class="py-2.5 px-2 border border-emerald-900/25 bg-[#ffff00] text-slate-900 text-center align-middle font-extrabold">0</td>
                 </tr>
               </tbody>
             </table>
@@ -2798,34 +2798,92 @@ function openConfigModal() { document.getElementById('inputApiUrl').value = getA
 function closeConfigModal() { document.getElementById('configModal').classList.add('hidden'); }
 function saveApiUrl() { closeConfigModal(); fetchLiveData(true); pollLive(true); }
 
-async function downloadChopperImage() {
-  const panel = document.getElementById('chopperKendaraanPanel');
-  const btn = document.getElementById('btnDownloadChopperImg');
-  if (!panel) return;
-  if (typeof html2canvas === 'undefined') {
-    alert('Library html2canvas belum selesai dimuat. Pastikan koneksi internet aktif lalu coba lagi.');
-    return;
-  }
-  const origHtml = btn ? btn.innerHTML : '';
-  if (btn) { btn.disabled = true; btn.innerHTML = '<span>Memproses gambar...</span>'; }
+// Gambar laporan digambar langsung di canvas agar hasilnya sama di HP, laptop, maupun mode gelap
+function drawChopperReport() {
+  const ch = APP_DATA.chopper || {};
+  const num = v => Math.round(Number(v) || 0).toLocaleString('en-US');
+  const rk = ch.rincianKendaraan || {};
+  const kend = [['PickUp', rk.pickup], ['Engkel', rk.engkel], ['Truk', rk.truk], ['Total', rk.total]]
+    .map(([n, v]) => [n, num(v && v.rit), num(v && v.kg)]);
+  let jenis = (ch.jenisChopper || []).map(r => [String(r.nama || ''), num(r.utilitas), num(r.tonase)]);
+  if (!jenis.length) jenis = ['Dion', 'Dibyo BRK', 'Dibyo BKJ', 'Total'].map(n => [n, '0', '0']);
+
+  const W = 823, H = 188 + Math.max(kend.length, jenis.length) * 20 + 9, S = 3;
+  const canvas = document.createElement('canvas');
+  canvas.width = W * S; canvas.height = H * S;
+  const g = canvas.getContext('2d');
+  g.scale(S, S);
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  const DARK = '#1b5e20', HEAD = '#38761d', PALE = '#eef7e8', LINE = '#92d050';
+
+  // Satu sel: latar, garis, teks rata tengah (mengecil otomatis bila kepanjangan)
+  const cell = (x, y, w, h, text, o = {}) => {
+    g.fillStyle = o.bg || '#ffffff'; g.fillRect(x, y, w, h);
+    g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(x, y, w, h);
+    let size = o.size || 12;
+    const font = () => `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${size}px Calibri, Carlito, "Segoe UI", Arial, sans-serif`;
+    g.font = font();
+    while (size > 7 && g.measureText(text).width > w - 6) { size -= 0.5; g.font = font(); }
+    g.fillStyle = o.color || '#000000'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, x + w / 2, y + h / 2 + 0.5);
+  };
+  const th = { bg: DARK, color: '#ffffff', bold: true, italic: true };
+  const sub = { ...th, bg: HEAD };
+
+  // Tabel utama
+  cell(6, 6, 811, 31, ch.updatedLabel || `Update Daily Monitoring Tebon - ${ch.latestDate || '-'}`, { ...th, size: 16 });
+  cell(6, 37, 108, 51, 'Total Kebutuhan', th);
+  cell(114, 37, 176, 31, 'Target', th);
+  cell(114, 68, 88, 20, 'Harian', sub);
+  cell(202, 68, 88, 20, 'Silase', sub);
+  cell(290, 37, 102, 51, 'Total Kedatangan', th);
+  cell(392, 37, 125, 51, 'On Progress Chopper', { bg: '#00ff00', color: DARK, bold: true });
+  cell(517, 37, 142, 31, 'Rincian Proses', th);
+  cell(517, 68, 74, 20, 'Harian', sub);
+  cell(591, 68, 68, 20, 'Silase', sub);
+  cell(659, 37, 57, 51, 'Rafraksi', { ...th, bg: '#ffff00', color: DARK });
+  cell(716, 37, 46, 51, 'Tolak', { ...th, bg: '#e06666' });
+  cell(762, 37, 55, 51, 'Selisih', th);
+
+  const xs = [6, 114, 202, 290, 392, 517, 591, 659, 716, 762, 817];
+  [ch.totalKebutuhan, ch.targetHarian, ch.targetSilase, ch.totalTonase, ch.selesaiTonase,
+   ch.harianTonase, ch.silaseTonase, ch.rafraksi, ch.tolak, ch.selisih].forEach((v, i) => {
+    cell(xs[i], 88, xs[i + 1] - xs[i], 19, num(v), { bg: i === 9 ? '#ffff00' : PALE, italic: true, bold: i === 3 || i === 9 });
+  });
+
+  g.font = 'italic 11.5px Calibri, Carlito, "Segoe UI", Arial, sans-serif';
+  g.fillStyle = '#000000'; g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillText('*Semua berat kendaraan masih estimasi dan dalam satuan kg', 9, 118);
+
+  // Dua tabel rincian
+  const head = { bg: DARK, color: '#ffffff', bold: true };
+  const body = (rows, cols, y0) => rows.forEach((r, i) => {
+    const total = r[0].trim().toLowerCase() === 'total';
+    r.forEach((t, c) => cell(cols[c], y0 + i * 20, cols[c + 1] - cols[c], 20, t, { bg: total ? PALE : '#ffffff', bold: total }));
+  });
+
+  cell(114, 147, 278, 22, 'Rincian Total Kedatangan', head);
+  const kx = [114, 209, 291, 392];
+  ['Jenis Kendaraan', 'Jumlah Ritase', 'Total'].forEach((t, i) => cell(kx[i], 169, kx[i + 1] - kx[i], 19, t, head));
+  body(kend, kx, 188);
+
+  const jx = [517, 591, 659, 716];
+  ['Jenis Chopper', 'Utilitas/Jam', 'Tonase'].forEach((t, i) => cell(jx[i], 147, jx[i + 1] - jx[i], 41, t, head));
+  body(jenis, jx, 188);
+
+  return canvas;
+}
+
+function downloadChopperImage() {
   try {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    const canvas = await html2canvas(panel, {
-      scale: 2,
-      backgroundColor: isDark ? '#0B1118' : '#EEF2F7',
-      useCORS: true,
-      logging: false
-    });
     const tgl = (APP_DATA.chopper && APP_DATA.chopper.latestDate) || new Date().toISOString().slice(0, 10);
     const link = document.createElement('a');
     link.download = `Laporan_Chopper_${tgl}.png`;
-    link.href = canvas.toDataURL('image/png');
+    link.href = drawChopperReport().toDataURL('image/png');
     link.click();
   } catch (err) {
     console.error(err);
     alert('Gagal membuat gambar: ' + (err.message || err));
-  } finally {
-    if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
   }
 }
 
