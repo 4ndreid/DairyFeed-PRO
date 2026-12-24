@@ -403,81 +403,101 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
         </button>
       </div>
       <div id="chopperKendaraanPanel" class="grid grid-cols-1 lg:grid-cols-2 gap-5 animate-card stagger-3 p-2 -m-2 rounded-3xl">
-        <!-- 1. REAL-TIME PROSES CHOPPER -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-4">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
-                <h2 class="font-extrabold text-slate-800 text-sm">Real-Time Proses Chopper Hari Ini</h2>
-              </div>
-              <p id="chpSub" class="text-xs text-slate-400 mt-0.5">Tonase total, rit, alokasi Harian vs Silase &amp; progres</p>
+        <!-- 1. UPDATE DAILY MONITORING TEBON (REAL-TIME PROSES CHOPPER) -->
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-4">
+          <div class="overflow-x-auto border border-emerald-800/30 rounded-xl shadow-sm">
+            <table class="w-full text-xs text-center border-collapse">
+              <thead>
+                <tr class="bg-[#1b5e20] text-white italic font-extrabold text-sm">
+                  <th id="chpUpdateTitle" colspan="10" class="py-2.5 px-3 tracking-wide">Update Daily Monitoring Tebon</th>
+                </tr>
+                <tr class="bg-[#246b28] text-white text-[11px] font-bold italic">
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 whitespace-nowrap">Total Kebutuhan</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40">Target</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 whitespace-nowrap">Total Kedatangan</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#00e600] text-slate-900 font-extrabold whitespace-nowrap">On Progress Chopper</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40">Rincian Proses</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#ffff00] text-slate-900 font-extrabold">Rafraksi</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#e57373] text-white font-extrabold">Tolak</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40">Selisih</th>
+                </tr>
+                <tr class="bg-[#246b28] text-white text-[11px] font-bold italic">
+                  <th class="py-1 px-2 border border-emerald-900/40">Harian</th>
+                  <th class="py-1 px-2 border border-emerald-900/40">Silase</th>
+                  <th class="py-1 px-2 border border-emerald-900/40">Harian</th>
+                  <th class="py-1 px-2 border border-emerald-900/40">Silase</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="bg-[#eef7e8] text-slate-900 font-bold text-xs sm:text-sm italic">
+                  <td id="chpTotalKebutuhan" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpTargetHarian" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpTargetSilase" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpTotalTon" class="py-2.5 px-2 border border-emerald-900/25 font-extrabold">0</td>
+                  <td id="chpDoneTon" class="py-2.5 px-2 border border-emerald-900/25 font-extrabold">0</td>
+                  <td id="chpHarianTon" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpSilaseTon" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpRafraksi" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpTolak" class="py-2.5 px-2 border border-emerald-900/25">0</td>
+                  <td id="chpSelisih" class="py-2.5 px-2 border border-emerald-900/25 bg-[#ffff00] text-slate-900 font-extrabold">0</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 -mt-2">
+            <p class="text-[11px] italic text-slate-600">*Semua berat kendaraan masih estimasi dan dalam satuan kg</p>
+            <div class="flex items-center gap-2">
+              <span id="chpSub" class="text-[11px] text-slate-400">Tanggal: -</span>
+              <span id="chpPctBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0%</span>
             </div>
-            <span id="chpPctBadge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">0%</span>
           </div>
 
-          <div class="grid grid-cols-2 gap-3">
-            <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-              <p class="text-[10px] font-bold text-slate-500 uppercase">Total Proses</p>
-              <p id="chpTotalTon" class="text-xl font-extrabold text-slate-900 mt-0.5">0 kg</p>
-              <p id="chpTotalRit" class="text-[11px] font-semibold text-slate-500">0 rit</p>
-            </div>
-            <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200/70">
-              <p class="text-[10px] font-bold text-emerald-700 uppercase">Sudah Ter-Chopper</p>
-              <p id="chpDoneTon" class="text-xl font-extrabold text-emerald-700 mt-0.5">0 kg</p>
-              <p id="chpDoneRit" class="text-[11px] font-semibold text-emerald-600">0 rit</p>
-            </div>
-            <div class="bg-amber-50 rounded-xl p-3 border border-amber-200/70">
-              <p class="text-[10px] font-bold text-amber-700 uppercase">Chopper Harian</p>
-              <p id="chpHarianTon" class="text-lg font-extrabold text-amber-700 mt-0.5">0 kg</p>
-              <p id="chpHarianRit" class="text-[11px] font-semibold text-amber-600">0 rit</p>
-            </div>
-            <div class="bg-sky-50 rounded-xl p-3 border border-sky-200/70">
-              <p class="text-[10px] font-bold text-sky-700 uppercase">Untuk Silase</p>
-              <p id="chpSilaseTon" class="text-lg font-extrabold text-sky-700 mt-0.5">0 kg</p>
-              <p id="chpSilaseRit" class="text-[11px] font-semibold text-sky-600">0 rit</p>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between text-[11px] font-bold text-slate-500 mb-1">
-              <span>Progres Real-Time</span>
-              <span id="chpBarLabel">0 / 0 kg</span>
-            </div>
-            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
-              <div id="chpBar" class="h-full silage-fill rounded-full" style="width:0%"></div>
-            </div>
-          </div>
-
-          <!-- RINCIAN KENDARAAN & MENGINAP (KOLOM J:N) -->
-          <div class="pt-3 border-t border-slate-100 space-y-2">
-            <p class="text-[11px] font-extrabold text-slate-700">Rincian Kendaraan (PickUp / Engkel / Truk)</p>
-            <div class="overflow-x-auto border border-slate-200/70 rounded-xl">
-              <table class="w-full text-[11px] text-center">
-                <thead class="bg-slate-50 text-slate-500 uppercase text-[10px]">
-                  <tr>
-                    <th class="py-1.5 px-2 text-left">Ket.</th>
-                    <th class="py-1.5 px-2">PickUp</th>
-                    <th class="py-1.5 px-2">Engkel</th>
-                    <th class="py-1.5 px-2">Truk</th>
-                    <th class="py-1.5 px-2 font-bold text-slate-700">Total</th>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+            <!-- Rincian Total Kedatangan -->
+            <div class="overflow-x-auto border border-emerald-800/30 rounded-xl shadow-sm">
+              <table class="w-full text-xs text-center border-collapse">
+                <thead>
+                  <tr class="bg-[#1b5e20] text-white font-bold">
+                    <th colspan="3" class="py-1.5 px-2 border border-emerald-900/40">Rincian Total Kedatangan</th>
+                  </tr>
+                  <tr class="bg-[#246b28] text-white text-[11px] font-bold">
+                    <th class="py-1.5 px-2 border border-emerald-900/40">Jenis Kendaraan</th>
+                    <th class="py-1.5 px-2 border border-emerald-900/40">Jumlah Ritase</th>
+                    <th class="py-1.5 px-2 border border-emerald-900/40">Total</th>
                   </tr>
                 </thead>
-                <tbody id="tblChpKendaraan" class="divide-y divide-slate-100 font-semibold">
-                  <tr><td class="py-1.5 px-2 text-left">Rit</td><td>0</td><td>0</td><td>0</td><td class="font-bold">0</td></tr>
-                  <tr><td class="py-1.5 px-2 text-left">Kg</td><td>0</td><td>0</td><td>0</td><td class="font-bold">0</td></tr>
+                <tbody id="tblChpKendaraan" class="bg-[#eef7e8] text-slate-900 font-semibold">
+                  <tr><td class="py-1.5 px-2 border border-emerald-900/20">PickUp</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+                  <tr><td class="py-1.5 px-2 border border-emerald-900/20">Engkel</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+                  <tr><td class="py-1.5 px-2 border border-emerald-900/20">Truk</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+                  <tr class="bg-[#dcedc8] font-extrabold"><td class="py-1.5 px-2 border border-emerald-900/25">Total</td><td class="py-1.5 px-2 border border-emerald-900/25">0</td><td class="py-1.5 px-2 border border-emerald-900/25">0</td></tr>
                 </tbody>
               </table>
             </div>
-            <div class="flex items-center justify-between bg-amber-50 border border-amber-200/70 rounded-xl px-3 py-2 text-[11px]">
-              <span id="chpMenginapLbl" class="font-bold text-amber-800">Menginap Proses Besok</span>
-              <span id="chpMenginapVal" class="font-extrabold text-amber-900">0 rit • 0 kg</span>
+
+            <!-- Jenis Chopper -->
+            <div class="overflow-x-auto border border-emerald-800/30 rounded-xl shadow-sm">
+              <table class="w-full text-xs text-center border-collapse">
+                <thead>
+                  <tr class="bg-[#1b5e20] text-white text-[11px] font-bold">
+                    <th class="py-2.5 px-2 border border-emerald-900/40">Jenis Chopper</th>
+                    <th class="py-2.5 px-2 border border-emerald-900/40">Utilitas/Jam</th>
+                    <th class="py-2.5 px-2 border border-emerald-900/40">Tonase</th>
+                  </tr>
+                </thead>
+                <tbody id="tblJenisChopper" class="bg-[#eef7e8] text-slate-900 font-semibold">
+                  <tr><td class="py-1.5 px-2 border border-emerald-900/20">Dion</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+                  <tr><td class="py-1.5 px-2 border border-emerald-900/20">Dibyo BRK</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+                  <tr><td class="py-1.5 px-2 border border-emerald-900/20">Dibyo BKJ</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+                  <tr class="bg-[#dcedc8] font-extrabold"><td class="py-1.5 px-2 border border-emerald-900/25">Total</td><td class="py-1.5 px-2 border border-emerald-900/25">0</td><td class="py-1.5 px-2 border border-emerald-900/25">0</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
 
         <!-- 2. KENDARAAN SUDAH DATANG UNTUK CHOPPER BESOK -->
-        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-3">
+        <div class="lg:col-span-2 bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover-lift space-y-3">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="font-extrabold text-slate-800 text-sm">Kendaraan Datang (Antrean Chopper Besok)</h2>
@@ -1703,22 +1723,27 @@ function renderChopperAndKendaraan() {
   const pct = Math.min(100, ch.prosesPct || 0);
 
   const el = (id) => document.getElementById(id);
-  if (!el('chpTotalTon')) return;
+  const setTxt = (id, val) => { const node = el(id); if (node) node.textContent = val; };
 
-  el('chpSub').textContent = `Tanggal: ${ch.latestDate || '-'} • Update real-time dari ${ch.sheetName || 'Sheets'}`;
-  el('chpPctBadge').textContent = `${fmtNum(pct, 1)}%`;
-  el('chpTotalTon').textContent = `${fmtNum(tot)} kg`;
-  el('chpTotalRit').textContent = `${fmtNum(ch.totalRit)} rit`;
-  el('chpDoneTon').textContent = `${fmtNum(done)} kg`;
-  el('chpDoneRit').textContent = `${fmtNum(ch.selesaiRit)} rit`;
-  el('chpHarianTon').textContent = `${fmtNum(ch.harianTonase)} kg`;
-  el('chpHarianRit').textContent = `${fmtNum(ch.harianRit)} rit`;
-  el('chpSilaseTon').textContent = `${fmtNum(ch.silaseTonase)} kg`;
-  el('chpSilaseRit').textContent = `${fmtNum(ch.silaseRit)} rit`;
-  el('chpBarLabel').textContent = `${fmtNum(done)} / ${fmtNum(tot)} kg`;
-  el('chpBar').style.width = `${pct}%`;
+  if (el('chpUpdateTitle')) {
+    el('chpUpdateTitle').textContent = ch.updatedLabel || (`Update Daily Monitoring Tebon - ${ch.latestDate || '-'}`);
+  }
+  setTxt('chpSub', `Tanggal: ${ch.latestDate || '-'} • Update real-time dari ${ch.sheetName || 'Sheets'}`);
+  setTxt('chpPctBadge', `${fmtNum(pct, 1)}%`);
 
-  // Render Rincian Kendaraan & Menginap (Kolom J:N)
+  // Baris utama Update Daily Monitoring Tebon
+  setTxt('chpTotalKebutuhan', fmtNum(ch.totalKebutuhan || 0));
+  setTxt('chpTargetHarian',   fmtNum(ch.targetHarian || 0));
+  setTxt('chpTargetSilase',   fmtNum(ch.targetSilase || 0));
+  setTxt('chpTotalTon',       fmtNum(tot));
+  setTxt('chpDoneTon',        fmtNum(done));
+  setTxt('chpHarianTon',      fmtNum(ch.harianTonase || 0));
+  setTxt('chpSilaseTon',      fmtNum(ch.silaseTonase || 0));
+  setTxt('chpRafraksi',       fmtNum(ch.rafraksi || 0));
+  setTxt('chpTolak',          fmtNum(ch.tolak || 0));
+  setTxt('chpSelisih',        fmtNum(ch.selisih || 0));
+
+  // Render Rincian Total Kedatangan (PickUp, Engkel, Truk, Total)
   const rk = ch.rincianKendaraan || {};
   const pk = rk.pickup || { rit: 0, kg: 0 };
   const ek = rk.engkel || { rit: 0, kg: 0 };
@@ -1727,25 +1752,39 @@ function renderChopperAndKendaraan() {
   const tbRk = el('tblChpKendaraan');
   if (tbRk) {
     tbRk.innerHTML = `
-      <tr>
-        <td class="py-1.5 px-2 text-left text-slate-500">Rit</td>
-        <td>${fmtNum(pk.rit)}</td><td>${fmtNum(ek.rit)}</td><td>${fmtNum(tr.rit)}</td>
-        <td class="font-extrabold text-slate-900">${fmtNum(tt.rit)}</td>
-      </tr>
-      <tr>
-        <td class="py-1.5 px-2 text-left text-slate-500">Kg</td>
-        <td>${fmtNum(pk.kg)}</td><td>${fmtNum(ek.kg)}</td><td>${fmtNum(tr.kg)}</td>
-        <td class="font-extrabold text-emerald-700">${fmtNum(tt.kg)}</td>
-      </tr>`;
+      <tr><td class="py-1.5 px-2 border border-emerald-900/20">PickUp</td><td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(pk.rit)}</td><td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(pk.kg)}</td></tr>
+      <tr><td class="py-1.5 px-2 border border-emerald-900/20">Engkel</td><td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(ek.rit)}</td><td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(ek.kg)}</td></tr>
+      <tr><td class="py-1.5 px-2 border border-emerald-900/20">Truk</td><td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(tr.rit)}</td><td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(tr.kg)}</td></tr>
+      <tr class="bg-[#dcedc8] font-extrabold"><td class="py-1.5 px-2 border border-emerald-900/25">Total</td><td class="py-1.5 px-2 border border-emerald-900/25">${fmtNum(tt.rit)}</td><td class="py-1.5 px-2 border border-emerald-900/25">${fmtNum(tt.kg)}</td></tr>`;
   }
-  const mg = ch.menginap || { label: 'Menginap Proses', rit: 0, kg: 0 };
-  if (el('chpMenginapLbl')) el('chpMenginapLbl').textContent = mg.label;
-  if (el('chpMenginapVal')) el('chpMenginapVal').textContent = `${fmtNum(mg.rit)} rit • ${fmtNum(mg.kg)} kg`;
+
+  // Render Jenis Chopper (Dion, Dibyo BRK, Dibyo BKJ, Total)
+  const jc = ch.jenisChopper || [];
+  const tbJc = el('tblJenisChopper');
+  if (tbJc) {
+    if (jc.length) {
+      tbJc.innerHTML = jc.map(row => {
+        const isTot = String(row.nama || '').trim().toLowerCase() === 'total';
+        return `<tr class="${isTot ? 'bg-[#dcedc8] font-extrabold' : ''}">
+          <td class="py-1.5 px-2 border border-emerald-900/20">${row.nama}</td>
+          <td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(row.utilitas || 0)}</td>
+          <td class="py-1.5 px-2 border border-emerald-900/20">${fmtNum(row.tonase || 0)}</td>
+        </tr>`;
+      }).join('');
+    } else {
+      tbJc.innerHTML = `
+        <tr><td class="py-1.5 px-2 border border-emerald-900/20">Dion</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+        <tr><td class="py-1.5 px-2 border border-emerald-900/20">Dibyo BRK</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+        <tr><td class="py-1.5 px-2 border border-emerald-900/20">Dibyo BKJ</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td><td class="py-1.5 px-2 border border-emerald-900/20">0</td></tr>
+        <tr class="bg-[#dcedc8] font-extrabold"><td class="py-1.5 px-2 border border-emerald-900/25">Total</td><td class="py-1.5 px-2 border border-emerald-900/25">0</td><td class="py-1.5 px-2 border border-emerald-900/25">0</td></tr>`;
+    }
+  }
 
   const kb = APP_DATA.kendaraanBesok || { totalUnit: 0, totalTonase: 0, items: [] };
-  el('kbBadge').textContent = `${fmtNum(kb.totalUnit)} Unit`;
-  el('kbTotalTon').textContent = `${fmtNum(kb.totalTonase)} kg`;
+  setTxt('kbBadge', `${fmtNum(kb.totalUnit)} Unit`);
+  setTxt('kbTotalTon', `${fmtNum(kb.totalTonase)} kg`);
   const tb = el('tblKendaraanBesok');
+  if (!tb) return;
   if (!kb.items || !kb.items.length) {
     tb.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada kendaraan antre untuk besok.</td></tr>`;
     return;
