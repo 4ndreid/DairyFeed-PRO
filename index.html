@@ -409,21 +409,24 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
             <table class="w-full text-xs text-center border-collapse">
               <thead>
                 <tr class="bg-[#1b5e20] text-white italic font-extrabold text-sm">
-                  <th id="chpUpdateTitle" colspan="10" class="py-2.5 px-3 tracking-wide text-center align-middle">Update Daily Monitoring Tebon</th>
+                  <th id="chpUpdateTitle" colspan="12" class="py-2.5 px-3 tracking-wide text-center align-middle">Update Daily Monitoring Tebon</th>
                 </tr>
                 <tr class="bg-[#246b28] text-white text-[11px] font-bold italic">
                   <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle whitespace-nowrap" style="vertical-align:middle">Total Kebutuhan</th>
                   <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40 text-center align-middle">Target</th>
                   <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle whitespace-nowrap" style="vertical-align:middle">Total Kedatangan</th>
+                  <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40 text-center align-middle whitespace-nowrap">Rincian Waktu Kedatangan</th>
                   <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#00e600] text-slate-900 font-extrabold text-center align-middle whitespace-nowrap" style="vertical-align:middle">On Progress Chopper</th>
                   <th colspan="2" class="py-1.5 px-2 border border-emerald-900/40 text-center align-middle">Rincian Proses</th>
                   <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#ffff00] text-slate-900 font-extrabold text-center align-middle" style="vertical-align:middle">Rafraksi</th>
                   <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 bg-[#e57373] text-white font-extrabold text-center align-middle" style="vertical-align:middle">Tolak</th>
-                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle" style="vertical-align:middle">Selisih</th>
+                  <th rowspan="2" class="py-2 px-2 border border-emerald-900/40 text-center align-middle whitespace-nowrap" style="vertical-align:middle">Belum di Chopper</th>
                 </tr>
                 <tr class="bg-[#246b28] text-white text-[11px] font-bold italic">
                   <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Harian</th>
                   <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Silase</th>
+                  <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Kemarin</th>
+                  <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Hari Ini</th>
                   <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Harian</th>
                   <th class="py-1 px-2 border border-emerald-900/40 text-center align-middle">Silase</th>
                 </tr>
@@ -434,6 +437,8 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
                   <td id="chpTargetHarian" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
                   <td id="chpTargetSilase" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
                   <td id="chpTotalTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle font-extrabold">0</td>
+                  <td id="chpKedatanganKemarin" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
+                  <td id="chpKedatanganHariIni" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
                   <td id="chpDoneTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle font-extrabold">0</td>
                   <td id="chpHarianTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
                   <td id="chpSilaseTon" class="py-2.5 px-2 border border-emerald-900/25 text-center align-middle">0</td>
@@ -444,8 +449,11 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
               </tbody>
             </table>
           </div>
-          <div class="flex flex-wrap items-center justify-between gap-2 -mt-2">
-            <p class="text-[11px] italic text-slate-600">*Semua berat kendaraan masih estimasi dan dalam satuan kg</p>
+          <div class="flex flex-wrap items-start justify-between gap-2 -mt-2">
+            <div class="space-y-0.5">
+              <p class="text-[11px] italic text-slate-600">*Semua berat kendaraan masih estimasi dan dalam satuan kg</p>
+              <p id="chpNoteKemarin" class="text-[11px] italic font-semibold text-slate-700">*Kedatangan kemarin : 0 Kg</p>
+            </div>
             <div class="flex items-center gap-2">
               <span id="chpSub" class="text-[11px] text-slate-400">Tanggal: -</span>
               <span id="chpPctBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">0%</span>
@@ -494,6 +502,7 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
               </table>
             </div>
           </div>
+
         </div>
 
         <!-- 2. KENDARAAN SUDAH DATANG UNTUK CHOPPER BESOK -->
@@ -510,10 +519,10 @@ html.dmap-lock,html.dmap-lock body{overflow:hidden}
             <table class="w-full text-xs text-left">
               <thead class="bg-slate-50 text-slate-500 uppercase text-[10px] sticky top-0">
                 <tr>
-                  <th class="py-2 px-2.5">Jam</th>
-                  <th class="py-2 px-2">Nopol / Unit</th>
-                  <th class="py-2 px-2">Bahan</th>
-                  <th class="py-2 px-2 text-right">Est. (kg)</th>
+                  <th class="py-2 px-2.5">Tanggal / Jam</th>
+                  <th class="py-2 px-2">Plat No. Polisi / Supplier</th>
+                  <th class="py-2 px-2">PIC / Bahan</th>
+                  <th class="py-2 px-2 text-right">Netto (kg)</th>
                   <th class="py-2 px-2 text-center">Status</th>
                 </tr>
               </thead>
@@ -1736,7 +1745,12 @@ function renderChopperAndKendaraan() {
   setTxt('chpTargetHarian',   fmtNum(ch.targetHarian || 0));
   setTxt('chpTargetSilase',   fmtNum(ch.targetSilase || 0));
   setTxt('chpTotalTon',       fmtNum(tot));
+  setTxt('chpKedatanganKemarin', fmtNum(ch.kedatanganKemarin || 0));
+  setTxt('chpKedatanganHariIni', fmtNum(ch.kedatanganHariIni || 0));
   setTxt('chpDoneTon',        fmtNum(done));
+  if (el('chpNoteKemarin')) {
+    el('chpNoteKemarin').textContent = ch.noteKemarin || (`*Kedatangan kemarin : ${fmtNum(ch.kedatanganKemarin || 0)} Kg`);
+  }
   setTxt('chpHarianTon',      fmtNum(ch.harianTonase || 0));
   setTxt('chpSilaseTon',      fmtNum(ch.silaseTonase || 0));
   setTxt('chpRafraksi',       fmtNum(ch.rafraksi || 0));
@@ -1791,11 +1805,11 @@ function renderChopperAndKendaraan() {
   }
   tb.innerHTML = kb.items.map(it => `
     <tr class="hover:bg-sky-50/60">
-      <td class="py-2 px-2.5 text-slate-500">${it.jamDatang || '-'}</td>
+      <td class="py-2 px-2.5 text-slate-500">${it.jamDatang || it.date || '-'}</td>
       <td class="py-2 px-2 font-bold text-slate-800">${it.nopol}<span class="block text-[10px] font-normal text-slate-400">${it.driver || ''}</span></td>
-      <td class="py-2 px-2">${it.bahan}</td>
+      <td class="py-2 px-2">${it.pic && it.pic !== '-' ? 'PIC: ' + it.pic : (it.bahan || '-')}</td>
       <td class="py-2 px-2 text-right font-extrabold text-slate-900">${fmtNum(it.estimasiKg)}</td>
-      <td class="py-2 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-700">${it.status}</span></td>
+      <td class="py-2 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-700">${it.status || 'STANDBY'}</span></td>
     </tr>`).join('');
 }
 
@@ -2808,7 +2822,7 @@ function drawChopperReport() {
   let jenis = (ch.jenisChopper || []).map(r => [String(r.nama || ''), num(r.utilitas), num(r.tonase)]);
   if (!jenis.length) jenis = ['Dion', 'Dibyo BRK', 'Dibyo BKJ', 'Total'].map(n => [n, '0', '0']);
 
-  const W = 823, H = 188 + Math.max(kend.length, jenis.length) * 20 + 9, S = 3;
+  const W = 940, H = 204 + Math.max(kend.length, jenis.length) * 20 + 12, S = 3;
   const canvas = document.createElement('canvas');
   canvas.width = W * S; canvas.height = H * S;
   const g = canvas.getContext('2d');
@@ -2816,11 +2830,10 @@ function drawChopperReport() {
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
   const DARK = '#1b5e20', HEAD = '#38761d', PALE = '#eef7e8', LINE = '#92d050';
 
-  // Satu sel: latar, garis, teks rata tengah (mengecil otomatis bila kepanjangan)
   const cell = (x, y, w, h, text, o = {}) => {
     g.fillStyle = o.bg || '#ffffff'; g.fillRect(x, y, w, h);
     g.strokeStyle = LINE; g.lineWidth = 1; g.strokeRect(x, y, w, h);
-    let size = o.size || 12;
+    let size = o.size || 11.5;
     const font = () => `${o.italic ? 'italic ' : ''}${o.bold ? 'bold ' : ''}${size}px Calibri, Carlito, "Segoe UI", Arial, sans-serif`;
     g.font = font();
     while (size > 7 && g.measureText(text).width > w - 6) { size -= 0.5; g.font = font(); }
@@ -2830,30 +2843,37 @@ function drawChopperReport() {
   const th = { bg: DARK, color: '#ffffff', bold: true, italic: true };
   const sub = { ...th, bg: HEAD };
 
-  // Tabel utama
-  cell(6, 6, 811, 31, ch.updatedLabel || `Update Daily Monitoring Tebon - ${ch.latestDate || '-'}`, { ...th, size: 16 });
-  cell(6, 37, 108, 51, 'Total Kebutuhan', th);
-  cell(114, 37, 176, 31, 'Target', th);
-  cell(114, 68, 88, 20, 'Harian', sub);
-  cell(202, 68, 88, 20, 'Silase', sub);
-  cell(290, 37, 102, 51, 'Total Kedatangan', th);
-  cell(392, 37, 125, 51, 'On Progress Chopper', { bg: '#00ff00', color: DARK, bold: true });
-  cell(517, 37, 142, 31, 'Rincian Proses', th);
-  cell(517, 68, 74, 20, 'Harian', sub);
-  cell(591, 68, 68, 20, 'Silase', sub);
-  cell(659, 37, 57, 51, 'Rafraksi', { ...th, bg: '#ffff00', color: DARK });
-  cell(716, 37, 46, 51, 'Tolak', { ...th, bg: '#e06666' });
-  cell(762, 37, 55, 51, 'Selisih', th);
+  // Tabel utama (12 kolom)
+  const xs = [6, 108, 184, 260, 356, 428, 500, 598, 666, 732, 792, 850, 934];
+  cell(xs[0], 6, xs[12] - xs[0], 31, ch.updatedLabel || `Update Daily Monitoring Tebon - ${ch.latestDate || '-'}`, { ...th, size: 15.5 });
+  cell(xs[0], 37, xs[1] - xs[0], 51, 'Total Kebutuhan', th);
+  cell(xs[1], 37, xs[3] - xs[1], 31, 'Target', th);
+  cell(xs[1], 68, xs[2] - xs[1], 20, 'Harian', sub);
+  cell(xs[2], 68, xs[3] - xs[2], 20, 'Silase', sub);
+  cell(xs[3], 37, xs[4] - xs[3], 51, 'Total Kedatangan', th);
+  cell(xs[4], 37, xs[6] - xs[4], 31, 'Rincian Waktu Kedatangan', th);
+  cell(xs[4], 68, xs[5] - xs[4], 20, 'Kemarin', sub);
+  cell(xs[5], 68, xs[6] - xs[5], 20, 'Hari Ini', sub);
+  cell(xs[6], 37, xs[7] - xs[6], 51, 'On Progress Chopper', { bg: '#00ff00', color: DARK, bold: true });
+  cell(xs[7], 37, xs[9] - xs[7], 31, 'Rincian Proses', th);
+  cell(xs[7], 68, xs[8] - xs[7], 20, 'Harian', sub);
+  cell(xs[8], 68, xs[9] - xs[8], 20, 'Silase', sub);
+  cell(xs[9], 37, xs[10] - xs[9], 51, 'Rafraksi', { ...th, bg: '#ffff00', color: DARK });
+  cell(xs[10], 37, xs[11] - xs[10], 51, 'Tolak', { ...th, bg: '#e06666' });
+  cell(xs[11], 37, xs[12] - xs[11], 51, 'Belum di Chopper', th);
 
-  const xs = [6, 114, 202, 290, 392, 517, 591, 659, 716, 762, 817];
-  [ch.totalKebutuhan, ch.targetHarian, ch.targetSilase, ch.totalTonase, ch.selesaiTonase,
+  [ch.totalKebutuhan, ch.targetHarian, ch.targetSilase, ch.totalTonase,
+   ch.kedatanganKemarin, ch.kedatanganHariIni, ch.selesaiTonase,
    ch.harianTonase, ch.silaseTonase, ch.rafraksi, ch.tolak, ch.selisih].forEach((v, i) => {
-    cell(xs[i], 88, xs[i + 1] - xs[i], 19, num(v), { bg: i === 9 ? '#ffff00' : PALE, italic: true, bold: i === 3 || i === 9 });
+    cell(xs[i], 88, xs[i + 1] - xs[i], 20, num(v), { bg: i === 11 ? '#ffff00' : PALE, italic: true, bold: i === 3 || i === 11 });
   });
 
+  // Dua baris catatan kaki di bawah tabel utama
   g.font = 'italic 11.5px Calibri, Carlito, "Segoe UI", Arial, sans-serif';
   g.fillStyle = '#000000'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  g.fillText('*Semua berat kendaraan masih estimasi dan dalam satuan kg', 9, 118);
+  g.fillText('*Semua berat kendaraan masih estimasi dan dalam satuan kg', 9, 120);
+  g.font = 'italic bold 11.5px Calibri, Carlito, "Segoe UI", Arial, sans-serif';
+  g.fillText(ch.noteKemarin || (`*Kedatangan kemarin : ${num(ch.kedatanganKemarin)} Kg`), 9, 136);
 
   // Dua tabel rincian
   const head = { bg: DARK, color: '#ffffff', bold: true };
@@ -2862,14 +2882,14 @@ function drawChopperReport() {
     r.forEach((t, c) => cell(cols[c], y0 + i * 20, cols[c + 1] - cols[c], 20, t, { bg: total ? PALE : '#ffffff', bold: total }));
   });
 
-  cell(114, 147, 278, 22, 'Rincian Total Kedatangan', head);
+  cell(114, 160, 278, 22, 'Rincian Total Kedatangan', head);
   const kx = [114, 209, 291, 392];
-  ['Jenis Kendaraan', 'Jumlah Ritase', 'Total'].forEach((t, i) => cell(kx[i], 169, kx[i + 1] - kx[i], 19, t, head));
-  body(kend, kx, 188);
+  ['Jenis Kendaraan', 'Jumlah Ritase', 'Total'].forEach((t, i) => cell(kx[i], 182, kx[i + 1] - kx[i], 20, t, head));
+  body(kend, kx, 202);
 
-  const jx = [517, 591, 659, 716];
-  ['Jenis Chopper', 'Utilitas/Jam', 'Tonase'].forEach((t, i) => cell(jx[i], 147, jx[i + 1] - jx[i], 41, t, head));
-  body(jenis, jx, 188);
+  const jx = [550, 640, 730, 810];
+  ['Jenis Chopper', 'Utilitas/Jam', 'Tonase'].forEach((t, i) => cell(jx[i], 160, jx[i + 1] - jx[i], 42, t, head));
+  body(jenis, jx, 202);
 
   return canvas;
 }
